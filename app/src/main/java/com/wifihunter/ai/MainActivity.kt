@@ -39,7 +39,7 @@ private fun WifiHunterApp() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            status = if (scanner.requestScan()) "بدأ طلب المسح. قد يقيّد Android تكرار عمليات المسح." else "تعذّر بدء المسح؛ اعرض آخر نتائج متاحة."
+            status = if (scanner.requestScan()) "بدأ طلب المسح. اضغط مسح مرة أخرى بعد لحظات لتحديث النتائج." else "تعذّر بدء المسح؛ اعرض آخر نتائج متاحة."
             networks = scanner.readResults()
         } else status = "لم يُمنح الإذن. لا يمكن قراءة نتائج Wi-Fi."
     }
