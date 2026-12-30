@@ -15,6 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 
@@ -92,6 +95,8 @@ private fun WifiHunterApp() {
                             OutlinedTextField(
                                 value = password, onValueChange = { password = it; audit = null },
                                 label = { Text("أدخل كلمة مرور للاختبار") },
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Button(onClick = { audit = PasswordAudit.evaluate(password) }, modifier = Modifier.fillMaxWidth()) {
