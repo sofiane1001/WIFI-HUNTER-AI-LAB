@@ -39,13 +39,31 @@ private fun WifiHunterApp() {
     var audit by remember { mutableStateOf<PasswordAuditResult?>(null) }
     var simulation by remember { mutableStateOf<LabSimulationResult?>(null) }
 
+    DisposableEffect(scanner) {
+        scanner.registerScanResultsListener { updated ->
+            networks = scanner.readResults()
+            status = if (updated) {
+                "اكتمل المسح وتم تحديث النتائج."
+            } else {
+                "لم يؤكد Android تحديث النتائج؛ نعرض آخر النتائج المتاحة."
+            }
+        }
+        onDispose { scanner.unregisterScanResultsListener() }
+    }
+
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            status = if (scanner.requestScan()) "بدأ طلب المسح. اضغط مسح مرة أخرى بعد لحظات لتحديث النتائج." else "تعذّر بدء المسح؛ اعرض آخر نتائج متاحة."
-            networks = scanner.readResults()
-        } else status = "لم يُمنح الإذن. لا يمكن قراءة نتائج Wi-Fi."
+            status = if (scanner.requestScan()) {
+                "أُرسل طلب المسح. انتظر إشعار اكتمال المسح لتحديث القائمة."
+            } else {
+                networks = scanner.readResults()
+                "لم يبدأ مسح جديد (قد يقيّد Android تكرار المسح). نعرض آخر النتائج."
+            }
+        } else {
+            status = "لم يُمنح إذن الموقع. لا يمكن قراءة نتائج Wi-Fi."
+        }
     }
 
     MaterialTheme {
@@ -69,8 +87,12 @@ private fun WifiHunterApp() {
                             Button(onClick = {
                                 val permissionName = Manifest.permission.ACCESS_FINE_LOCATION
                                 if (ContextCompat.checkSelfPermission(context, permissionName) == PackageManager.PERMISSION_GRANTED) {
-                                    status = if (scanner.requestScan()) "تم طلب المسح؛ قد تستغرق النتائج وقتاً للتحديث." else "تعذّر بدء مسح جديد؛ نعرض النتائج المتاحة."
-                                    networks = scanner.readResults()
+                                    status = if (scanner.requestScan()) {
+                                        "أُرسل طلب المسح. انتظر إشعار اكتمال المسح لتحديث القائمة."
+                                    } else {
+                                        networks = scanner.readResults()
+                                        "لم يبدأ مسح جديد (قد يقيّد Android تكرار المسح). نعرض آخر النتائج."
+                                    }
                                 } else permission.launch(permissionName)
                             }, modifier = Modifier.fillMaxWidth()) { Text("مسح شبكات Wi-Fi") }
                             Text(status, style = MaterialTheme.typography.bodySmall)
