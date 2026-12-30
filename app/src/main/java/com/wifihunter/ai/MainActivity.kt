@@ -37,6 +37,7 @@ private fun WifiHunterApp() {
     var status by remember { mutableStateOf("امنح إذن الموقع وفعّل خدمة الموقع لقراءة نتائج المسح.") }
     var password by remember { mutableStateOf("") }
     var audit by remember { mutableStateOf<PasswordAuditResult?>(null) }
+    var simulation by remember { mutableStateOf<LabSimulationResult?>(null) }
 
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -105,6 +106,22 @@ private fun WifiHunterApp() {
                             audit?.let { result ->
                                 Text("التقييم: ${result.grade} (${result.score}/6)")
                                 result.findings.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                            }
+                        }
+                    }
+                }
+                item {
+                    Card {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("محاكاة تخمين محلية", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("تجربة تعليمية على راوتر افتراضي وبيانات ثابتة داخل التطبيق. لا تتصل بأي شبكة حقيقية.")
+                            Button(onClick = { simulation = LabSimulator.run() }, modifier = Modifier.fillMaxWidth()) {
+                                Text("تشغيل المحاكاة")
+                            }
+                            simulation?.let { result ->
+                                Text("الملف: ${result.profileName}")
+                                Text("عدد المحاولات الافتراضية: ${result.attempts}")
+                                Text(result.message)
                             }
                         }
                     }
