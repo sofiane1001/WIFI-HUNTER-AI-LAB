@@ -2,7 +2,6 @@ package com.wifihunter.ai
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -65,15 +64,9 @@ private fun WifiHunterApp() {
                             Text("أداة جرد وتحليل تعليمي. لا تنفّذ محاولات دخول أو تخميناً على نقاط الوصول.")
                             Button(onClick = {
                                 val permissionName = Manifest.permission.ACCESS_FINE_LOCATION
-                                if (Build.VERSION.SDK_INT >= 33 ||
-                                    ContextCompat.checkSelfPermission(context, permissionName) == PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    if (Build.VERSION.SDK_INT >= 33) {
-                                        status = "يعتمد عرض نتائج المسح على إعدادات الجهاز وصلاحيات Android."
-                                    } else {
-                                        status = if (scanner.requestScan()) "تم طلب المسح؛ جارٍ تحديث النتائج." else "تعذّر بدء مسح جديد؛ نعرض النتائج المتاحة."
-                                        networks = scanner.readResults()
-                                    }
+                                if (ContextCompat.checkSelfPermission(context, permissionName) == PackageManager.PERMISSION_GRANTED) {
+                                    status = if (scanner.requestScan()) "تم طلب المسح؛ قد تستغرق النتائج وقتاً للتحديث." else "تعذّر بدء مسح جديد؛ نعرض النتائج المتاحة."
+                                    networks = scanner.readResults()
                                 } else permission.launch(permissionName)
                             }, modifier = Modifier.fillMaxWidth()) { Text("مسح شبكات Wi-Fi") }
                             Text(status, style = MaterialTheme.typography.bodySmall)
