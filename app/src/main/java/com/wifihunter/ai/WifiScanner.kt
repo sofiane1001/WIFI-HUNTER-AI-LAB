@@ -1,14 +1,52 @@
 package com.wifihunter.ai
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.wifi.WifiManager
-import android.os.Build
+import androidx.core.content.ContextCompat
 
 class WifiScanner(context: Context) {
     private val appContext = context.applicationContext
     private val wifiManager = appContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+    private var scanReceiver: BroadcastReceiver? = null
 
     fun isWifiEnabled(): Boolean = wifiManager.isWifiEnabled
+
+    /**
+     * Register before requesting a scan. The callback runs when Android reports
+     * that scan results are available; updated=false means Android returned
+     * cached/unchanged results or the scan did not complete successfully.
+     */
+    fun registerScanResultsListener(onResults: (updated: Boolean) -> Unit) {
+        unregisterScanResultsListener()
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == WifiManager.SCAN_RESULTS_AVAILABLE_ACTION) {
+                    val updated = intent.getBooleanExtra(
+                        WifiManager.EXTRA_RESULTS_UPDATED,
+                        false
+                    )
+                    onResults(updated)
+                }
+            }
+        }
+        scanReceiver = receiver
+        ContextCompat.registerReceiver(
+            appContext,
+            receiver,
+            IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION),
+            ContextCompat.RECEIVER_EXPORTED
+        )
+    }
+
+    fun unregisterScanResultsListener() {
+        scanReceiver?.let { receiver ->
+            runCatching { appContext.unregisterReceiver(receiver) }
+        }
+        scanReceiver = null
+    }
 
     @Suppress("DEPRECATION")
     fun requestScan(): Boolean = wifiManager.startScan()
